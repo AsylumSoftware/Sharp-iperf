@@ -1,0 +1,43 @@
+name: Publish SharpIperf 0.1.0-preview.1
+on:
+  push:
+    branches: [release/nuget-0.1.0-preview.1]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'AsylumSoftware/Sharp-iperf' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      SOURCE_SHA: 64adcb3d90b8d00957fb87ba17e6679e52d309c1
+      RELEASE_TAG: v0.1.0-preview.1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.419'
+      - name: Pack and verify
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          dotnet pack managed/SharpIperf -c Release -p:ContinuousIntegrationBuild=true -p:RepositoryCommit="$SOURCE_SHA" -o artifacts
+          unzip -t artifacts/SharpIperf.0.1.0-preview.1.nupkg
+      - name: Publish prerelease with NuGet package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > release-notes.md <<'NOTES'
+          SharpIperf is a .NET 8 library for throughput testing with stock iPerf3 clients and servers. This preview includes parallel and bidirectional UDP, multi-stream fixed-size TCP, live interval callbacks, listener admission controls, and Linux SCTP.
+
+          The attached NuGet package was built from master at `64adcb3`. Download the package to a local feed directory, then run `dotnet add package SharpIperf --version 0.1.0-preview.1 --source /path/to/feed`.
+
+          Managed TCP smoke tests passed on Windows x64, Windows Arm64, Linux, and Intel macOS. GitHub canceled the separate macos-latest build in the final PR checks. See [PR #4](https://github.com/AsylumSoftware/Sharp-iperf/pull/4/checks) for the test results.
+          NOTES
+          gh release create "$RELEASE_TAG" artifacts/SharpIperf.0.1.0-preview.1.nupkg \
+            --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false \
+            --title "SharpIperf 0.1.0 Preview 1" --notes-file release-notes.md

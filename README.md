@@ -24,6 +24,7 @@ The library also offers per-stream live intervals, process CPU utilization, mult
 | Check | Verified coverage |
 | --- | --- |
 | Stock iPerf3 3.20 interoperability | Linux IPv4 and IPv6 loopback. Stock client against managed listener and managed client against stock server. TCP upload and reverse download with one and four streams, simultaneous TCP in both directions, and UDP upload, reverse download and parallel bidirectional transfers. Authentication accepted valid credentials and rejected missing and incorrect credentials. An SCTP-enabled Debian VM passed all 12 SCTP cases, covering forward, reverse, and parallel bidirectional tests over IPv4 and IPv6 in both pairings. Advanced QA also covered fixed-size TCP, pacing, warm-up, intervals, socket tuning, Linux zero-copy transfers, and deadlines. |
+| Managed TCP smoke test | Upload and reverse download with two streams passed on Windows x64, Windows Arm64, Ubuntu Linux, and Intel macOS. Both Windows runners exposed per-stream retransmitted-byte counters. macOS Arm64 coverage was build-only. [GitHub Actions results](https://github.com/AsylumSoftware/Sharp-iperf/actions/runs/48125305730) |
 | Release builds | Windows, Linux, macOS, and FreeBSD targets on x64 and Arm64. Runtime interoperability was exercised on Linux. |
 | Code quality | Roslyn analyzer and formatting checks, warnings treated as errors, and XML documentation for the public library API. |
 
